@@ -1,12 +1,92 @@
-# FounderSim
+# FounderSim · AI startup simulator
+
+[中文直接试玩](README.zh-CN.md) · [Full game](#start-in-a-minute) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
+
+## 🦊 Would you give your first customer a week to pay?
+
+**30-second demo · Tap a choice to play · No login or download**
+
+You built a booking tool. Three pitches, zero sales. You have **¥4,240** left.
+
+> 🦊 “I can do ¥650. Half today, the rest next week. Deal?”
+
+<details>
+<summary><strong>🟨 A　Take half now, half next week</strong></summary>
+
+**First sale! You earned ¥10 and lost ¥315 in cash.**
+
+A surprise repair costs ¥160. Add ¥320 in overhead, ¥60 in sales costs and ¥100 for delivery. You spent ¥640, collected ¥325 and are still owed ¥325.
+
+**End of week 2 · Cash ¥3,925 · Energy 80/100**
+
+Pick your plan for next week.
+
+<details>
+<summary><strong>🤝 Offer the next buyer a discount and split payments</strong></summary>
+
+**A second sale!** The first buyer pays the remaining ¥325. You collect ¥276 on a new ¥552 order and spend ¥480. Cash rises ¥121. Profit is ¥72.
+
+**End of week 3 · Cash ¥4,046 · Receivables ¥276 · Energy 74/100**
+
+If the first buyer had paid a week late, you'd have only ¥3,721. Try B with the same discount and see how the timing changes.
+
+</details>
+
+<details>
+<summary><strong>🎤 Keep your price and pitch an investor</strong></summary>
+
+**The investor passes.** You have one past order and no new sales. The buyer pays the remaining ¥325. Expenses total ¥430. You lose ¥430, but cash falls just ¥105.
+
+**End of week 3 · Cash ¥3,820 · Receivables ¥0 · Energy 72/100**
+
+You can spend the cash you collected. You already counted the sale last week. [See what changed the investor’s mind in week seven](examples/CASE.md).
+
+</details>
+
+</details>
+
+<details>
+<summary><strong>🟩 B　Ask for full payment and risk losing the sale</strong></summary>
+
+**The buyer hesitates, then pays in full.**
+
+You collect ¥650. A ¥160 repair, ¥320 in overhead, ¥60 in sales costs and ¥100 for delivery add up to ¥640. Profit and cash both rise ¥10.
+
+**End of week 2 · Cash ¥4,250 · Energy 86/100**
+
+Pick your plan for next week.
+
+<details>
+<summary><strong>🤝 Offer the next buyer a discount and split payments</strong></summary>
+
+**A second sale!** You collect ¥276 on a new ¥552 order and spend ¥480. You earn ¥72, yet cash falls ¥204.
+
+**End of week 3 · Cash ¥4,046 · Receivables ¥276 · Energy 80/100**
+
+Try the same discount after A. Cash rises ¥121 there. Both routes end with the same amount in the bank because the first payment came in at different times.
+
+</details>
+
+<details>
+<summary><strong>🎤 Keep your price and pitch an investor</strong></summary>
+
+**Two rejections.** No new orders, no investment and no outstanding invoices to collect. You spend ¥430. Profit and cash both fall ¥430.
+
+**End of week 3 · Cash ¥3,820 · Receivables ¥0 · Energy 78/100**
+
+Would you test a new price or interview more buyers next week?
+
+</details>
+
+</details>
+
+Try another choice to replay. These fixed branches from the [nine-week simulation](examples/CASE.md) don't save progress. Another buyer might walk away.
+
+**Have a different plan?** Start a new game with the [chat prompt](PROMPT.md) or use the [local engine](#start-in-a-minute) for custom actions, saves and reliable accounting.
+
+Try pricing, hiring and product decisions in six fictional startup scenarios. Propose your own plan, rewind a week and compare the consequences.
 
 **Fail here before you fail out there.**
-
-[简体中文](README.zh-CN.md) · [Play in chat](PROMPT.md) · [Replay a complete run](examples/CASE.md) · [Contribute](CONTRIBUTING.md) · [MIT License](LICENSE)
-
-A studio owner loves your idea. Nobody pays in week one. In week two you finally deliver a 650 order, earn 10 in profit and **lose 315 in cash**. Would you offer credit again?
-
-Rehearse pricing, customer interviews, hiring and walking away before risking real savings. Describe your own plan in chat, watch buyers and investors remember previous meetings, then replay the week with one decision changed. No separate client, account or subscription required by FounderSim.
 
 ## Who renews in week five?
 
@@ -30,7 +110,7 @@ Enter `talk;sell`, then `rest` for each of the next three weeks. Enter `fork ret
 python3 scripts/play.py play saves/first.json --lang en
 ```
 
-At the prompt, enter one line per week. The first two reproduce the case above. Enter `help` to see costs or `quit` to stop. Every accepted plan saves automatically. Resume with `python3 scripts/play.py play saves/first.json` without setup flags.
+At the prompt, enter one line per week. The first two follow the actions in route A. Enter `help` to see costs or `quit` to stop. Every accepted plan saves automatically. Resume with `python3 scripts/play.py play saves/first.json` without setup flags.
 
 ```text
 talk;build;sell
