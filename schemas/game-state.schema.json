@@ -1,0 +1,516 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FounderSim 0.1 • replayable game state",
+  "$defs": {
+    "config": {
+      "type": "object",
+      "required": [
+        "lang",
+        "mode",
+        "country",
+        "region",
+        "industry",
+        "currency",
+        "cash",
+        "difficulty",
+        "goal",
+        "seed",
+        "scenario",
+        "hours",
+        "sales",
+        "tech",
+        "network",
+        "evidence"
+      ],
+      "properties": {
+        "lang": {
+          "enum": [
+            "zh",
+            "en"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "real",
+            "virtual",
+            "random"
+          ]
+        },
+        "country": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "region": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "industry": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "cash": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "difficulty": {
+          "enum": [
+            "easy",
+            "normal",
+            "hard"
+          ]
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "scenario": {
+          "enum": [
+            "studio",
+            "kitchen",
+            "applause"
+          ]
+        },
+        "hours": {
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 40
+        },
+        "sales": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "tech": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "network": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "maxItems": 10
+        }
+      },
+      "additionalProperties": false
+    },
+    "npc": {
+      "type": "object",
+      "required": [
+        "trust",
+        "memory"
+      ],
+      "properties": {
+        "trust": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "memory": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "enum": [
+                  "interview",
+                  "intro",
+                  "discount",
+                  "refusal",
+                  "pressure",
+                  "delivery",
+                  "pass",
+                  "volume",
+                  "funded",
+                  "declined",
+                  "pivot"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "url",
+        "accessed",
+        "claim"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^https?://",
+          "format": "uri"
+        },
+        "accessed": {
+          "type": "string",
+          "format": "date"
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "additionalProperties": false
+    },
+    "turn": {
+      "type": "object",
+      "required": [
+        "plan",
+        "event",
+        "notes",
+        "hours",
+        "energy",
+        "fixed",
+        "interest",
+        "principal",
+        "spend",
+        "variable",
+        "shock",
+        "revenue",
+        "orders",
+        "trials",
+        "chance",
+        "offered",
+        "collected",
+        "ar",
+        "profit",
+        "operating",
+        "loan",
+        "funding",
+        "financing",
+        "cash"
+      ],
+      "properties": {
+        "plan": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "event": {
+          "enum": [
+            "repair",
+            "rival",
+            "inquiry",
+            "quiet"
+          ]
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "no_budget",
+              "interest",
+              "signal",
+              "null",
+              "discount",
+              "refusal",
+              "terms",
+              "sold",
+              "rejected",
+              "blocked",
+              "funded",
+              "declined",
+              "pivot"
+            ]
+          }
+        },
+        "hours": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 40
+        },
+        "energy": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "fixed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "interest": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "principal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "spend": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "variable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "shock": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revenue": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "orders": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "trials": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "chance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 90
+        },
+        "offered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "collected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ar": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "profit": {
+          "type": "integer"
+        },
+        "operating": {
+          "type": "integer"
+        },
+        "loan": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "funding": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "financing": {
+          "type": "integer"
+        },
+        "cash": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "required": [
+    "version",
+    "config",
+    "week",
+    "status",
+    "cash",
+    "ar",
+    "debt",
+    "due",
+    "founder_bp",
+    "profit",
+    "revenue",
+    "raised",
+    "paid",
+    "streak",
+    "best",
+    "team",
+    "quality",
+    "leads",
+    "insights",
+    "segment",
+    "fit",
+    "price",
+    "pressure",
+    "energy",
+    "sales",
+    "tech",
+    "network",
+    "npcs",
+    "history"
+  ],
+  "properties": {
+    "version": {
+      "const": "0.1"
+    },
+    "config": {
+      "$ref": "#/$defs/config"
+    },
+    "week": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "status": {
+      "enum": [
+        "active",
+        "bankrupt",
+        "exited"
+      ]
+    },
+    "cash": {
+      "type": "integer"
+    },
+    "ar": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "debt": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "due": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "founder_bp": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "profit": {
+      "type": "integer"
+    },
+    "revenue": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "raised": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "paid": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "streak": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "best": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "team": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "quality": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 8
+    },
+    "leads": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 15
+    },
+    "insights": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "segment": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "fit": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "price": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "pressure": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 55
+    },
+    "energy": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "sales": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "tech": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "network": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "npcs": {
+      "type": "object",
+      "required": [
+        "buyer",
+        "supplier",
+        "investor"
+      ],
+      "properties": {
+        "buyer": {
+          "$ref": "#/$defs/npc"
+        },
+        "supplier": {
+          "$ref": "#/$defs/npc"
+        },
+        "investor": {
+          "$ref": "#/$defs/npc"
+        }
+      },
+      "additionalProperties": false
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/turn"
+      }
+    }
+  },
+  "additionalProperties": false
+}

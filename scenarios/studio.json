@@ -1,0 +1,5 @@
+{
+  "title": ["A booking tool for independent studios", "独立工作室的预约工具"],
+  "brief": ["An owner wants fewer no-shows. Will anyone pay for a pilot before you build integrations?", "店主嫌顾客爽约。接入日历之前，有人愿为试点付钱吗？"],
+  "industry": "B2B software", "cash": 4800, "rent": 320, "price": 650, "unit": 100, "fit": 36
+}

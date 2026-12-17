@@ -1,0 +1,100 @@
+{
+  "version": "0.1",
+  "config": {
+    "lang": "zh",
+    "mode": "virtual",
+    "country": "CN",
+    "region": "Shanghai",
+    "industry": "B2B software",
+    "currency": "CNY",
+    "cash": 4800,
+    "difficulty": "normal",
+    "goal": "sustainable",
+    "seed": 42,
+    "scenario": "studio",
+    "hours": 32,
+    "sales": 2,
+    "tech": 2,
+    "network": 3,
+    "evidence": []
+  },
+  "week": 1,
+  "status": "active",
+  "cash": 4240,
+  "ar": 0,
+  "debt": 0,
+  "due": 0,
+  "founder_bp": 10000,
+  "profit": -560,
+  "revenue": 0,
+  "raised": 0,
+  "paid": 0,
+  "streak": 0,
+  "best": 0,
+  "team": 0,
+  "quality": 1,
+  "leads": 2,
+  "insights": 1,
+  "segment": 0,
+  "fit": 36,
+  "price": 650,
+  "pressure": 23,
+  "energy": 86,
+  "sales": 3,
+  "tech": 3,
+  "network": 3,
+  "npcs": {
+    "buyer": {
+      "trust": 34,
+      "memory": [
+        [
+          1,
+          "interview"
+        ],
+        [
+          1,
+          "pass"
+        ]
+      ]
+    },
+    "supplier": {
+      "trust": 30,
+      "memory": []
+    },
+    "investor": {
+      "trust": 30,
+      "memory": []
+    }
+  },
+  "history": [
+    {
+      "plan": "talk;build;sell",
+      "event": "inquiry",
+      "notes": [
+        "interest",
+        "rejected"
+      ],
+      "hours": 24,
+      "energy": 36,
+      "fixed": 320,
+      "interest": 0,
+      "principal": 0,
+      "spend": 240,
+      "variable": 0,
+      "shock": 0,
+      "revenue": 0,
+      "orders": 0,
+      "trials": 3,
+      "chance": 31,
+      "offered": 650,
+      "collected": 0,
+      "ar": 0,
+      "profit": -560,
+      "operating": -560,
+      "loan": 0,
+      "funding": 0,
+      "financing": 0,
+      "cash": 4240
+    }
+  ]
+}
