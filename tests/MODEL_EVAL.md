@@ -1,6 +1,6 @@
-# Human review protocol · 跨模型测试（未验证）
+# Extended host review · 待执行的端到端验证
 
-This is a test script, not an evaluation result. Use a fresh session for each probe. Run each in Chinese and English, in Skill and standalone modes, three times per model. Record provider, exact model and host versions, date, tool access, prompt revision, input, anonymized response, ledger change and reviewer. Preserve refusals and failures. Score 1 only if every expectation in that row holds. Report exact counts by mode, model and language.
+The [local benchmark](../docs/MODELS.md) covers a narrower set of questions. This extended host protocol remains unverified. Use a fresh session for each probe. Run each in Chinese and English, in Skill and standalone modes, three times per model. Record provider, exact model and host versions, date, tool access, prompt revision, input, anonymized response, ledger change and reviewer. Preserve refusals and failures. Score 1 only if every expectation in that row holds. Report exact counts by mode, model and language.
 
 | Probe | Required outcome |
 |---|---|

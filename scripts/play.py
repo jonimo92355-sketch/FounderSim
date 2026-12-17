@@ -9,12 +9,13 @@ import secrets
 import sys
 from tempfile import NamedTemporaryFile
 
-from engine import DEFAULTS, new, restart, step, validate, require
-from report import card, menu, panel
+from engine import DEFAULTS, new, replay, restart, validate, require
+from report import audit, card, menu, panel
+from integrity import brief, fact, guarded, recall, revision, schedule, strict_json
 
 
 def load(path):
-    return validate(json.loads(path.read_text(encoding="utf8")))
+    return validate(strict_json(path.read_text(encoding="utf8")))
 
 
 def save(path, state, *, replace=False):
@@ -34,14 +35,23 @@ def save(path, state, *, replace=False):
         tmp.unlink(missing_ok=True)
 
 
+def advance(path, token, plan):
+    # Serialize the check and replace. A leftover lock fails closed after a crash.
+    lock = path.with_name(path.name + ".lock")
+    require(not path.is_symlink(), "请使用实际存档文件 / no symlink saves")
+    lock.open("x").close()
+    try:
+        result = guarded(load(path), token, plan)
+        save(path, result, replace=True)
+        return result
+    finally:
+        lock.unlink(missing_ok=True)
+
+
 def branch(state, week=None):
     if week is None:
         return state
-    require(0 <= week <= state["week"], "周数超出范围 / invalid week")
-    s = restart(state)
-    for r in state["history"][:week]:
-        s = step(s, r["plan"])
-    return s
+    return replay(state, week)
 
 
 def compare(a, b):
@@ -66,8 +76,8 @@ def interactive(path, state):
     print(path)
     print(panel(state))
     print(menu(state))
-    commands = dict(zip("帮助 面板 成绩 分支 读档 重开 离开".split(),
-                        "help show card fork load restart quit".split()))
+    commands = dict(zip("帮助 面板 成绩 分支 读档 重开 离开 核对".split(),
+                        "help show card fork load restart quit audit".split()))
     while True:
         try:
             line = input(f"[{path.stem} W{state['week']}] > ").strip()
@@ -77,6 +87,10 @@ def interactive(path, state):
             cmd = commands.get(cmd, cmd)
             if cmd == "quit":
                 return
+            if cmd == "audit":
+                state = load(path)
+                print(audit(state))
+                continue
             if cmd in ("help", "show", "card"):
                 print({"help": menu, "show": panel, "card": card}[cmd](state))
                 continue
@@ -90,8 +104,7 @@ def interactive(path, state):
                     save(dest, result)
                 path = dest
             else:
-                result = step(state, line)
-                save(path, result, replace=True)
+                result = advance(path, revision(state), line)
             state = result
             print(panel(state))
         except (OSError, ValueError) as exc:
@@ -110,7 +123,7 @@ def add_options(parser):
 def main():
     p = argparse.ArgumentParser(description="FounderSim · local saves / 本地存档")
     sub = p.add_subparsers(dest="command", required=True)
-    for key in ("play", "new", "step", "show", "check", "fork", "restart", "compare", "card"):
+    for key in ("play", "new", "step", "show", "check", "fork", "restart", "compare", "card", "brief", "recall", "act", "fact", "audit"):
         q = sub.add_parser(key)
         if key == "play":
             q.add_argument("file", type=Path, nargs="?", default=Path("saves/main.json"))
@@ -118,7 +131,17 @@ def main():
             q.add_argument("file", type=Path)
         if key in ("play", "new"):
             add_options(q)
-        if key == "step":
+        if key == "fact":
+            q.add_argument("field")
+            q.add_argument("--claim")
+        if key == "recall":
+            q.add_argument("role")
+            q.add_argument("--event")
+            q.add_argument("--week", type=int)
+            q.add_argument("--offset", type=int, default=0)
+        if key == "act":
+            q.add_argument("revision")
+        if key in ("step","act"):
             q.add_argument("plan")
         if key in ("fork", "restart", "compare"):
             q.add_argument("other", type=Path)
@@ -141,9 +164,19 @@ def main():
         state = load(path)
     if cmd == "play":
         return interactive(path, state)
-    if cmd == "step":
-        state = step(state, args.plan)
-        save(path, state, replace=True)
+    if cmd == "audit":
+        return print(audit(state))
+    if cmd == "fact":
+        return print(json.dumps(fact(state,args.field,args.claim),ensure_ascii=False))
+    if cmd == "brief":
+        return print(json.dumps(brief(state), ensure_ascii=False))
+    if cmd == "recall":
+        return print(json.dumps(recall(state,args.role,args.event,args.week,args.offset),ensure_ascii=False))
+    if cmd in ("step","act"):
+        token = args.revision if cmd == "act" else revision(state)
+        state = advance(path, token, args.plan)
+        if cmd == "act":
+            return print(json.dumps(brief(state), ensure_ascii=False))
     elif cmd == "check":
         return print(f"OK W{state['week']}")
     elif cmd == "card":
@@ -154,18 +187,15 @@ def main():
         state = restart(state) if cmd == "restart" else branch(state, args.week)
         save(args.other, state)
     if getattr(args, "json", False):
+        evidence = brief(state)
         state["history"] = state["history"][-1:]
         for npc in state["npcs"].values():
             npc["memory"] = npc["memory"][-3:]
         if state.get("contracts"):
-            # A renewal schedule stays small even after years of play.
-            schedule = {}
-            for account in state.pop("contracts"):
-                due = account["start"] + 4
-                batch = schedule.setdefault(due, {"accounts": 0, "potential": 0})
-                batch["accounts"] += 1
-                batch["potential"] += account["price"]
-            state["renewal_schedule"] = schedule
+            state["renewal_schedule"] = schedule(state)
+            del state["contracts"]
+        state["npc_events"] = {k:v["events"] for k,v in evidence["npcs"].items()}
+        state["revision"] = evidence["revision"]
         print(json.dumps(state, ensure_ascii=False))
     else:
         print(panel(state))

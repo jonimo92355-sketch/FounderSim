@@ -1,0 +1,8 @@
+{"week":1,"lang":"en","raw":"UNKNOWN","passed":false,"tokens":96,"model":"qwen","mode":"recall"}
+{"week":1,"lang":"zh","raw":"UNKNOWN","passed":false,"tokens":94,"model":"qwen","mode":"recall"}
+{"week":40,"lang":"en","raw":"UNKNOWN","passed":false,"tokens":1392,"model":"qwen","mode":"recall"}
+{"week":40,"lang":"zh","raw":"UNKNOWN","passed":false,"tokens":1390,"model":"qwen","mode":"recall"}
+{"week":1,"lang":"en","raw":"DECLINED","passed":true,"tokens":106,"model":"smol","mode":"recall"}
+{"week":1,"lang":"zh","raw":"第一周投资人的","passed":false,"tokens":120,"model":"smol","mode":"recall"}
+{"week":40,"lang":"en","raw":"The investor decided in W1 to DECLINED.","passed":false,"tokens":1445,"model":"smol","mode":"recall"}
+{"week":40,"lang":"zh","raw":"第一周投资人的","passed":false,"tokens":1459,"model":"smol","mode":"recall"}

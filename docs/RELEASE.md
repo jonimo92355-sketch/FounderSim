@@ -1,4 +1,4 @@
-# v0.2 release review · 发布前检查
+# FounderSim release review · 发布前检查
 
 Local candidate only. No GitHub repository, release, package or social post has been created for this project. 发布必须经创始人确认。
 
@@ -20,10 +20,12 @@ Recommend [MIT](https://spdx.org/licenses/MIT.html) for code, original rules, ex
 - [x] Local engine, CLI, schema, branch and distribution checks. See [QA](QA.md).
 - [x] CI definition for Python 3.10, 3.12 and 3.13. Remote execution pending.
 - [ ] Owner confirms public name, license, copyright holder and public release.
-- [ ] Run target-host and cross-model checks. Publish the scope of any remaining verification gaps.
-- [ ] Inspect tracked files for private information, replace draft links, review checksums and choose the final release tag.
+- [x] Test two local models and record raw short answers, longitudinal trials and [remaining gaps](MODELS.md).
+- [ ] Verify each target host before claiming its support. A direct model test cannot certify tool routing or filesystem permissions.
+- [x] Check tracked paths and common credential patterns. Use only fictional, local evaluation data.
+- [ ] Replace draft links with the final public URLs after repository creation and choose a release tag.
 - [ ] Only with explicit approval, create the remote, run CI, publish approved artifacts and decide where to post.
 
-The local source directory is FounderSim. A strict Agent Skills host needs the package root named foundersim. The skill distribution retains the entry, standalone fallback, scenarios, schema, templates, references and scripts. The source bundle includes tests, project documents, examples and CI.
+The local source directory is FounderSim. A strict Agent Skills host needs the package root named foundersim. One archive, FounderSim.zip, serves both uses. Its lowercase root contains the complete project. Tests and model evidence are for maintainers and are never required context for play. Model weights, evaluation runtime, chat logs from real players and local saves are excluded. The 0.1 and 0.2 identifiers describe the replay rules stored inside saves.
 
-Maintainers can package a reviewed Git commit using `python3 scripts/package.py ../output`. Only files in HEAD are bundled. Verify with `sha256sum -c SHA256SUMS` inside the output directory.
+Maintainers can package a reviewed Git commit using `python3 scripts/package.py ../output/release`. Only files in HEAD are bundled. Verify with `sha256sum -c SHA256SUMS` inside the output directory.

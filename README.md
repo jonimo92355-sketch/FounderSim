@@ -8,7 +8,7 @@ A studio owner loves your idea. Nobody pays in week one. In week two you finally
 
 Rehearse pricing, customer interviews, hiring and walking away before risking real savings. Describe your own plan in chat, watch buyers and investors remember previous meetings, then replay the week with one decision changed. No separate client, account or subscription required by FounderSim.
 
-## New in v0.2 · Who renews in week five?
+## Who renews in week five?
 
 Your first subscriber prepays 720. Only 180 is earned this week. In W5, do you spend 40 on support or keep your time free? [Replay both decisions](examples/RENEWAL.md).
 
@@ -71,4 +71,19 @@ See [all actions and settings](references/decisions.md), [cash rules](references
 
 Synthetic educational scenarios, no prediction or professional advice. Geography, currency and custom industry labels do not reprice scenarios. The engine runs offline and performs no telemetry. Optional imported citations are context only. The chat provider may receive whatever you paste. Use approximate figures. Save files contain plans and source notes in plain text. Keep them private and use one writer per save.
 
-v0.2 is a local pre-release. Cross-model behavior and host compatibility remain unverified. [Test results](docs/QA.md) · [Release and proposed licensing](docs/RELEASE.md) · [Launch drafts](docs/LAUNCH.md). The proposed license requires owner approval before public release.
+## What if the narrator gets it wrong?
+
+Use the Python ledger for decisions you want to replay. Two local models made mistakes under pressure, including counting a loan as revenue. A pure chat session can lose track of balances and people. Check [the measured results](docs/MODELS.md) for exact scope. End-to-end integration with third-party hosts remains unverified.
+
+Enter `audit` during play to see the ledger and investor decisions. From the project root, the following checks also leave the week unchanged.
+
+```sh
+python3 scripts/play.py audit saves/first.json
+python3 scripts/play.py fact saves/first.json ledger.cumulative_revenue
+python3 scripts/play.py recall saves/first.json investor --event declined
+python3 scripts/play.py brief saves/first.json
+```
+
+For host integrations, keep the save outside model control and display the verified receipt directly. Read [the host guide](references/reliability.md) for stale-state protection and limitations.
+
+[Test results](docs/QA.md) · [Release and proposed licensing](docs/RELEASE.md) · [Launch drafts](docs/LAUNCH.md). The proposed license requires owner approval before public release.

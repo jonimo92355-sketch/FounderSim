@@ -4,6 +4,10 @@ Reproduce a business decision someone actually struggles with. A small scenario,
 
 请从一个具体决策出发，附场景、语言、难度、种子、逐周行动、预期与实际表现。欢迎贡献反例、场景、教学改进和双语试玩反馈。不要提交真实存档、姓名、聊天记录或商业机密。
 
+## Model checks
+
+Keep synthetic test data separate from any real game. Review [model results and reproduction](docs/MODELS.md) before updating a benchmark. Preserve raw failures. Never include credentials, model weights or private game files. The optional model runner has separate dependencies.
+
 ## Local check
 
 From the root, with Python 3.10+ run

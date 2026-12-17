@@ -1,4 +1,4 @@
-"""Create deterministic zip bundles from committed files only. No network access."""
+"""Build one source and Agent Skills distribution from the reviewed commit."""
 from hashlib import sha256
 from pathlib import Path
 from subprocess import check_output
@@ -17,31 +17,22 @@ def package(dest):
     commit = git("rev-parse", "HEAD").decode().strip()
     paths = git("ls-tree", "-r", "--name-only", "-z", commit).decode().strip("\0").split("\0")
     files = {p: git("show", f"{commit}:{p}") for p in paths}
-    skill = {p: data for p, data in files.items() if p.startswith(
-        ("references/", "templates/", "scenarios/", "schemas/")) or p in {
-            "SKILL.md", "PROMPT.md", "LICENSE", "scripts/engine.py", "scripts/play.py",
-            "scripts/common.py", "scripts/operations.py", "scripts/report.py"}}
-    artifacts = []
-    for name, prefix, members in (("FounderSim-v0.2.zip", "FounderSim", files),
-                                  ("foundersim-skill-v0.2.zip", "foundersim", skill)):
-        path = dest / name
-        with ZipFile(path, "w") as z:
-            for filename, data in members.items():
-                info = ZipInfo(f"{prefix}/{filename}")
-                info.external_attr = 0o100644 << 16
-                z.writestr(info, data, compress_type=ZIP_DEFLATED)
-        artifacts.append(path)
+    if any(p.startswith(("saves/",".env","work/")) or p.endswith((".save.json",".gguf",".lock"))
+           for p in files):
+        raise ValueError("Private or generated file in release tree")
+    path = dest / "FounderSim.zip"
+    with ZipFile(path, "w") as z:
+        for filename, data in files.items():
+            info = ZipInfo(f"foundersim/{filename}")
+            info.external_attr = 0o100644 << 16
+            z.writestr(info, data, compress_type=ZIP_DEFLATED)
+    with ZipFile(path) as z:
+        if z.testzip() or any(z.read(f"foundersim/{k}") != v for k,v in files.items()):
+            raise ValueError("Archive check failed")
     listing = dest / "MANIFEST.txt"
-    listing.write_text(f"FounderSim v0.2 · {commit}\nSource: {len(files)}  Skill: {len(skill)}\n"
-                       + "S = also included in the standalone Skill archive\n\n"
-                       + "".join(f"{'S' if p in skill else ' '}  {p}\n" for p in files),
-                       encoding="utf8")
-    artifacts.append(listing)
-    for name in ("PROMPT.md", "README.zh-CN.md", "docs/QA.md"):
-        output = dest / Path(name).name
-        output.write_bytes(files[name])
-        artifacts.append(output)
-    hashes = "".join(f"{sha256(f.read_bytes()).hexdigest()}  {f.name}\n" for f in artifacts)
+    listing.write_text(f"FounderSim · {commit}\nTracked files: {len(files)}\n\n"
+                       + "\n".join(files) + "\n", encoding="utf8")
+    hashes = "".join(f"{sha256(f.read_bytes()).hexdigest()}  {f.name}\n" for f in (path,listing))
     (dest / "SHA256SUMS").write_text(hashes, encoding="utf8")
     print(hashes)
 

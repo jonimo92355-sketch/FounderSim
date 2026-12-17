@@ -4,3 +4,7 @@ __pycache__/
 saves/
 *.save.json
 .DS_Store
+*.json.lock
+*.gguf
+.env
+.env.*

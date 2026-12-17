@@ -1,8 +1,12 @@
-# v0.2 verification · 本地验收
+# FounderSim verification · 本地验收
 
-2026-12-17 UTC · Linux · CPython 3.12.14 · local execution. Reproduce with `python3 -m unittest discover -s tests -v`. Optional jsonschema installed during verification. **47 tests passed, zero skipped**. See [test source](../tests/test_engine.py) and [CLI suite](../tests/test_cli.py).
+2026-12-17 UTC · Linux · CPython 3.12.14 · local execution. Reproduce with `python3 -m unittest discover -s tests -v`. Optional jsonschema installed during verification. **63 tests passed, zero skipped**. See [test source](../tests/test_engine.py) and [CLI suite](../tests/test_cli.py).
 
-## New v0.2 tests · 新版验证
+## Integrity checks · 状态交接
+
+[13 regression tests](../tests/test_integrity.py) check early investor refusal after W40, event pagination, divergent forks, strict save parsing, hostile player text, ledger disputes and a complete W100 restore from a serialized SaaS game. A three-process write race commits one turn. Interrupted locks, invalid plans, stale revisions and duplicate fields fail closed. Three additional archive checks validate coverage, rescore raw responses and reject untrusted answers as plans. These checks are separate from language model performance. See [measured results](MODELS.md).
+
+## Sector and NPC checks · 行业与角色验证
 
 [Sector and people tests](../tests/test_operations.py) use real plans and seeded states. New 40-week suite covers 6 scenarios × 3 difficulties × 5 seeds = 3,600 turns. Together with the original v0.1 stress suite this exercises 7,200 simulated weeks. Starting capital is deliberately high in these accounting tests.
 
@@ -32,8 +36,8 @@
 
 ## Known gaps · 已知局限
 
-- **跨模型迎合倾向、Agent Skills 实际宿主加载、纯 Prompt 长局一致性均未验证。** See the [manual probes](../tests/MODEL_EVAL.md). No hosted model benchmark has been run. No remote CI or other Python/platform matrix results yet.
+- 已实测两个本地模型。在线商用模型、真实宿主加载、工具选择与任意自由对话均未验证。 See the [extended manual probes](../tests/MODEL_EVAL.md). No remote CI or other Python/platform matrix results yet.
 - Geographic labels and imported sources are context. No real market feed, external claim verification, taxes, permanent customer defaults or sale valuation. Fixed unit costs, a single product, one delay per invoice, cohort-free non-SaaS attrition and simplified employment and voting rules. A payment shortfall is modeled as immediate insolvency. Random events are deliberately sparse.
 - Free-form terminal experiments affect discovery and leads only. Text mode uses a smaller arithmetic generator, no Python-save compatibility. Custom goals need human assessment.
-- Saves are local plaintext, not authenticated. Replay detects internal inconsistency, not deliberate rewriting of a consistent history. Use one writer. Full replay copies accumulated history and can slow down in very long games. v0.1 saves stay on their original rules, with no in-place upgrade.
+- Saves are local plaintext, not authenticated. Replay detects internal inconsistency, not deliberate rewriting of a consistent history. Use one writer. The guarded CLI detects stale updates from cooperating processes. A revision cannot authenticate a file or prevent an authorized shell from editing it. Replay reuses private append-only history lists and rebuilds every turn. Very long saves still take more time and disk space. v0.1 saves stay on their original rules, with no in-place upgrade.
 - 分享卡会展示财务金额。默认不含个人标签、地区、实验文本或来源，请自行复核后再分享。真实人生模式不会自动读取任何个人资料。

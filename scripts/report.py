@@ -239,6 +239,49 @@ def menu(s):
     lines.extend([("sell 700  |  try 4 50 Test a referral channel", "销售 700  |  实验 4 50 测试转介绍渠道")[i],
                   ("Hire +290/w next week. Loan 1500 due in 8 weeks at 0.5%/w. Pitch offers 20% for 3000.",
                    "招聘下周起每周增加 290。借款 1500，周息 0.5%，8 周后到期。融资以 20% 换 3000。")[i],
-                  (f"Example: {example}  |  help · show · card · fork NAME · load NAME · restart NAME · quit",
-                   f"示例  {example}  |  帮助 · 面板 · 成绩 · 分支 名称 · 读档 名称 · 重开 名称 · 离开")[i]])
+                  (f"Example: {example}  |  help · show · audit · card · fork NAME · load NAME · restart NAME · quit",
+                   f"示例  {example}  |  帮助 · 面板 · 核对 · 成绩 · 分支 名称 · 读档 名称 · 重开 名称 · 离开")[i]])
+    return "\n".join(lines)
+
+
+def audit(s):
+    """Render a trusted read-only answer even if chat context has been discarded."""
+    from integrity import brief
+    view = brief(s)
+    i = int(s["config"]["lang"] == "zh")
+
+    def t(en, zh):
+        return zh if i else en
+
+    ledger = view["ledger"]
+    lines = [f"FounderSim · W{s['week']} · " + t("Verified local simulation", "本地模拟账目核对"),
+             t("Likes and promises create no orders. Loans and equity are financing.",
+               "点赞和口头承诺不产生订单。借款和股权融资计入筹资。"),
+             f"{t('Orders / cumulative revenue / cumulative profit','订单 / 累计收入 / 累计利润')}  "
+             f"{s['paid']} / {s['revenue']} / {s['profit']}"]
+    if s["history"]:
+        r = view["last_turn"]
+        lines += [f"{t('Week revenue / week profit','本周收入 / 本周利润')}  {r['revenue']} / {r['profit']}",
+                  f"{t('Opening + operating + financing = closing cash','期初现金＋经营现金流＋筹资现金流＝期末现金')}  "
+                  f"{r['opening_cash']} {r['operating']:+} {r['financing']:+} = {s['cash']}"]
+    else:
+        lines.append(f"{t('Opening cash','期初现金')}  {s['cash']}")
+    due = ledger["loan_due_week"]
+    lines.append(f"{t('Loan principal','借款本金')} {s['debt']} " +
+                 (f"→ W{due}" if due else "") + f"   {t('Equity raised','股权融资')} {s['raised']}")
+    invoices = [f"{x['amount']} → W{x['due']}" for x in s.get("invoices",[])]
+    if s["ar"] and not invoices:
+        invoices.append(f"{s['ar']} → W{s['week']+1}")
+    lines.append(t("Customer invoices  ","客户应收  ") + (" · ".join(invoices) or "0"))
+    lines.append(f"{t('Inventory / deferred revenue','库存 / 待履约预收款')} "
+                 f"{s.get('inventory',0)} / {s.get('deferred',0)}")
+    decisions = {
+        "declined": t("Declined", "拒绝投资"), "funded": t("Funded", "完成投资"),
+        "approved": t("Board approved", "董事会批准"), "veto": t("Veto", "董事会否决"),
+        "consent_used": t("Consent used", "授权已使用"),
+    }
+    for week, event in s["npcs"]["investor"]["memory"]:
+        if event in decisions:
+            lines.append(f"W{week} · {t('Investor','投资人')} · {decisions[event]}")
+    lines.append(f"{t('Reconciliation gap','对账差额')} {view['balance_gap']}")
     return "\n".join(lines)

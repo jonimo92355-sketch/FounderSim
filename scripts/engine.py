@@ -160,9 +160,29 @@ def chance(s, bonus=0):
 
 
 def step(state, plan):
+    # Public callers keep their original branch, even if a plan fails.
+    return _settle(state, plan, deepcopy(state))
+
+
+def replay(state, week=None):
+    """Build a private state. Its append-only logs never alias the supplied save."""
+    rebuilt = restart(state)
+    journal = state["history"]
+    if week is not None:
+        require(type(week) is int and 0 <= week <= len(journal), "周数超出范围 / invalid week")
+        journal = journal[:week]
+    for row in journal:
+        # Reusing only private append-only lists avoids copying all old weeks
+        # on every replay step. Contracts, invoices and staff remain isolated.
+        logs = [rebuilt["history"], *(n["memory"] for n in rebuilt["npcs"].values())]
+        working = deepcopy(rebuilt, {id(log):log for log in logs})
+        rebuilt = _settle(rebuilt, row["plan"], working)
+    return rebuilt
+
+
+def _settle(state, plan, s):
     require(state["status"] == "active", "已结束，请重开或读档 / closed, restart or load")
     actions = parse(plan)
-    s = deepcopy(state)
     c = s["config"]
     seed = c["seed"]
     hours, spend, energy = [sum(a[i] for a in actions) for i in (1, 2, 3)]
@@ -376,9 +396,7 @@ def canonical(obj):
 def validate(state):
     """Rebuild even derived fields and NPC memories. Saves are untrusted input."""
     try:
-        rebuilt = restart(state)
-        for row in state["history"]:
-            rebuilt = step(rebuilt, row["plan"])
+        rebuilt = replay(state)
         require(canonical(rebuilt) == canonical(state), "存档复算不一致 / save replay mismatch")
         return rebuilt
     except (KeyError, TypeError, IndexError, AttributeError) as exc:
