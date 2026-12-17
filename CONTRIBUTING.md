@@ -17,7 +17,7 @@ python3 scripts/play.py check examples/exit.json
 For full Draft 2020-12 checks install `jsonschema>=4.18,<5` in a development environment. Only that test skips if unavailable. The game itself uses the standard library.
 
 - Start a small branch. Include a failing example, the fix, both interface languages and updated tests. Use a single writer per save.
-- For scenarios use the three current JSON files as field conventions. Provide bilingual title and brief, fictional cash, weekly overhead, price, unit cost and willingness. Extend the schema enum, guides and test matrix. Do not imply empirical calibration.
+- For scenarios use the six current JSON files as field conventions. Provide bilingual title and brief, fictional cash, weekly overhead, price, unit cost and willingness. Extend the schema enum, guides and test matrix. Do not imply empirical calibration.
 - When rules change, preserve old replay behavior or version the save format with migration notes. Never edit a fixture just to get a passing test. Reconcile every affected cash bridge.
 - Keep Skill context small. Put details in one reference. Test whether a player can propose a non-menu action and receive a fair refusal.
 - Research claims need publisher, date, URL and scope. Prompt and model evaluations need host, model version, run date and redacted evidence. Label missing coverage.

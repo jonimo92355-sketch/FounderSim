@@ -1,4 +1,4 @@
-# v0.1 release review · 发布前检查
+# v0.2 release review · 发布前检查
 
 Local candidate only. No GitHub repository, release, package or social post has been created for this project. 发布必须经创始人确认。
 

@@ -1,0 +1,5 @@
+{
+  "title": ["Invoice today, payroll tomorrow", "开票容易，回款难"],
+  "brief": ["Invoices are due four weeks after delivery, eight on negotiated credit. Chase them before they fall due.", "交付后四周收款，协商账期后为八周。到期前可催收。"],
+  "industry": "Enterprise services", "cash": 7600, "rent": 490, "price": 1800, "unit": 520, "fit": 30
+}

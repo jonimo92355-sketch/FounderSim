@@ -9,7 +9,7 @@ import secrets
 import sys
 from tempfile import NamedTemporaryFile
 
-from engine import DEFAULTS, new, step, validate, require
+from engine import DEFAULTS, new, restart, step, validate, require
 from report import card, menu, panel
 
 
@@ -38,14 +38,14 @@ def branch(state, week=None):
     if week is None:
         return state
     require(0 <= week <= state["week"], "周数超出范围 / invalid week")
-    s = new(**state["config"])
+    s = restart(state)
     for r in state["history"][:week]:
         s = step(s, r["plan"])
     return s
 
 
 def compare(a, b):
-    require(a["config"] == b["config"], "开局配置不同 / different starting conditions")
+    require(a["version"] == b["version"] and a["config"] == b["config"], "开局配置不同 / different starting conditions")
     common = 0
     for left, right in zip(a["history"], b["history"]):
         if left != right:
@@ -54,7 +54,10 @@ def compare(a, b):
     lines = [f"共同进度 / shared W{common}   A W{a['week']} → B W{b['week']}   Δ = B − A"]
     if a["week"] != b["week"]:
         lines.append("比较周期不等 / unequal time horizons")
-    for k in ("cash", "ar", "profit", "revenue", "paid", "debt", "founder_bp", "energy"):
+    fields = ["cash", "ar", "profit", "revenue", "paid", "debt", "founder_bp", "energy"]
+    if a["version"] == "0.2":
+        fields.extend(["inventory", "deferred", "clients", "lost", "renewals", "team", "departures"])
+    for k in fields:
         lines.append(f"{k:12} {a[k]:8} → {b[k]:8}  {b[k]-a[k]:+8}")
     return "\n".join(lines)
 
@@ -83,7 +86,7 @@ def interactive(path, state):
                 if cmd == "load":
                     result = load(dest)
                 else:
-                    result = new(**state["config"]) if cmd == "restart" else state
+                    result = restart(state) if cmd == "restart" else state
                     save(dest, result)
                 path = dest
             else:
@@ -148,12 +151,21 @@ def main():
     elif cmd == "compare":
         return print(compare(state, load(args.other)))
     elif cmd in ("fork", "restart"):
-        state = new(**state["config"]) if cmd == "restart" else branch(state, args.week)
+        state = restart(state) if cmd == "restart" else branch(state, args.week)
         save(args.other, state)
     if getattr(args, "json", False):
         state["history"] = state["history"][-1:]
         for npc in state["npcs"].values():
             npc["memory"] = npc["memory"][-3:]
+        if state.get("contracts"):
+            # A renewal schedule stays small even after years of play.
+            schedule = {}
+            for account in state.pop("contracts"):
+                due = account["start"] + 4
+                batch = schedule.setdefault(due, {"accounts": 0, "potential": 0})
+                batch["accounts"] += 1
+                batch["potential"] += account["price"]
+            state["renewal_schedule"] = schedule
         print(json.dumps(state, ensure_ascii=False))
     else:
         print(panel(state))

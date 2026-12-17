@@ -12,7 +12,7 @@ PLANS = ["talk;build;sell", "talk;intro;negotiate;sell", "talk;sell;pitch",
 
 
 def run():
-    s = new()
+    s = new(version="0.1")
     for plan in PLANS:
         s = step(s, plan)
         yield s

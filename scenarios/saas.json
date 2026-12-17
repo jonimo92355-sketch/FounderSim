@@ -1,0 +1,5 @@
+{
+  "title": ["The fifth-week renewal", "第五周还会续费吗"],
+  "brief": ["Sell four prepaid weeks per plan. Support accounts before their renewal date.", "订阅预收四周费用，逐周确认收入。续费前做好客户维护。"],
+  "industry": "SaaS", "cash": 5500, "rent": 360, "price": 720, "unit": 35, "fit": 40
+}

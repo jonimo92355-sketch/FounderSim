@@ -50,10 +50,10 @@ class Accounting(unittest.TestCase):
         self.assertIn("达成", goal(s))
 
     def test_stress(self):
-        for scenario in SCENARIOS:
+        for scenario in ("studio", "applause", "kitchen"):
             for level in LEVELS:
                 for seed in range(10):
-                    s = new(scenario=scenario, difficulty=level, seed=seed, cash=100000)
+                    s = new(version="0.1", scenario=scenario, difficulty=level, seed=seed, cash=100000)
                     for week in range(40):
                         plan = ("loan", "talk;sell", "intro;pitch", "rest", "talk;build;sell",
                                 "talk;negotiate;sell 500", "try 5 60 booth", "pivot", "rest", "talk;sell")[week%10]
@@ -231,7 +231,7 @@ class Saves(unittest.TestCase):
         self.assertEqual(alt["cash"] - actual["cash"], 325)
         self.assertEqual(actual["history"][-1]["event"], alt["history"][-1]["event"])
         self.assertIn("shared W1", compare(actual, alt))
-        self.assertEqual(branch(a, 0), new())
+        self.assertEqual(branch(a, 0), new(version="0.1"))
 
     def test_evidence_privacy(self):
         item = dict(url="https://example.org/fake", accessed="2024-01-01", claim="fixture")

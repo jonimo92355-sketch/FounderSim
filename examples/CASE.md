@@ -1,6 +1,8 @@
 # The profitable week that lost 315 in cash
 # 赚了 10 元，现金却少了 315 元
 
+**v0.1 legacy replay · 旧规则存档，使用原版结算**
+
 **Offline simulation · 离线模拟** · Studio · CNY · normal · seed 42 · W0 cash 4,800
 
 A studio owner hates no-shows. You have 32 hours a week. Do you build a booking tool before someone pays? The first prototype gets three rejections. On the second visit the owner asks for credit. The supplier refuses a discount and a repair bill lands.

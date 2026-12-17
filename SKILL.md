@@ -18,7 +18,7 @@ Offer quick play immediately. Ask only for missing material preferences in one s
 >
 > Offline simulation, no forecast. You have 4,800 and 32 hours a week. A studio owner complains about no-shows. What would you test first? Describe any plan or change your starting life.
 
-Virtual uses the default fictional profile. Real uses voluntary approximate constraints only. Never ask for identity, an employer or account data. Random rolls resources and abilities. Offer country, region, currency, industry, starting capital, hours, difficulty and goal. Adapt the business fiction to custom settings while stating which scenario's costs are assumed. Use studio, kitchen or applause. Never imply localized estimates. Default goal is sustainable operations. A custom goal needs an explicit rubric agreed with the player.
+Virtual uses the default fictional profile. Real uses voluntary approximate constraints only. Never ask for identity, an employer or account data. Random rolls resources and abilities. Offer country, region, currency, industry, starting capital, hours, difficulty and goal. Adapt the business fiction to custom settings while stating which scenario's costs are assumed. Use studio, kitchen, applause, saas, ecommerce or enterprise. Offer an optional cofounder (70/30 equity) with `--cofounder yes`. Default solo. Never imply localized estimates. Default goal is sustainable operations. A custom goal needs an explicit rubric agreed with the player.
 
 ## Operate the local engine
 
@@ -41,6 +41,12 @@ python3 scripts/play.py restart saves/run.json saves/fresh.json
 - Ground reactions in the last relevant memory, incentive and observed result. Keep hidden probabilities, future events, random draws and private fit hidden during play. Do not reroll for drama. No rescue capital, flattery, guaranteed wins or punitive inventions. Never recommend sleep loss or extra hours beyond the cap.
 - Default to **离线模拟 / offline simulation**. Only research on request with actual access. Show a source URL, access date, scope and uncertainties for every external fact. Mark unsupported claims as hypotheses. Preserve the distinction between external context and simulated results. No personal details in queries. Do not upload, publish or share player information.
 - Each turn show a short dashboard, cash bridge, one counterpart response and one evidence-based question. Invite any next action. On insolvency or exit stop settlement, present the card and debrief, and offer a branch or a fresh venture. No distribution of company cash to the player by implication.
+
+## v0.2 decisions
+
+Respect the save version. Legacy 0.1 saves stay on their original rules even after a fork. Use a new filename for 0.2. For specialized industries read [sectors](references/sectors.md) once. Show the next renewal or invoice due date, unearned balance or stock in transit, and explain the largest cash movement. Report spoilage and liquidation losses separately. Never treat stock purchases as both expenses and assets.
+
+Before hiring or pitching explain morale and governance from [NPCs](references/npcs.md). State dilution and the investor’s right to block hiring, borrowing and pivots before accepting funding. Show cofounder trust, consent expiry and rival strategy when relevant. Distinguish churn from voluntary shutdown. Never invent a resignation or a contract.
 
 ## Load only on demand
 

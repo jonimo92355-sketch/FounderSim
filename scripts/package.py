@@ -20,10 +20,10 @@ def package(dest):
     skill = {p: data for p, data in files.items() if p.startswith(
         ("references/", "templates/", "scenarios/", "schemas/")) or p in {
             "SKILL.md", "PROMPT.md", "LICENSE", "scripts/engine.py", "scripts/play.py",
-            "scripts/report.py"}}
+            "scripts/common.py", "scripts/operations.py", "scripts/report.py"}}
     artifacts = []
-    for name, prefix, members in (("FounderSim-v0.1.zip", "FounderSim", files),
-                                  ("foundersim-skill-v0.1.zip", "foundersim", skill)):
+    for name, prefix, members in (("FounderSim-v0.2.zip", "FounderSim", files),
+                                  ("foundersim-skill-v0.2.zip", "foundersim", skill)):
         path = dest / name
         with ZipFile(path, "w") as z:
             for filename, data in members.items():
@@ -32,7 +32,7 @@ def package(dest):
                 z.writestr(info, data, compress_type=ZIP_DEFLATED)
         artifacts.append(path)
     listing = dest / "MANIFEST.txt"
-    listing.write_text(f"FounderSim v0.1 · {commit}\nSource: {len(files)}  Skill: {len(skill)}\n"
+    listing.write_text(f"FounderSim v0.2 · {commit}\nSource: {len(files)}  Skill: {len(skill)}\n"
                        + "S = also included in the standalone Skill archive\n\n"
                        + "".join(f"{'S' if p in skill else ' '}  {p}\n" for p in files),
                        encoding="utf8")

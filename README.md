@@ -8,6 +8,16 @@ A studio owner loves your idea. Nobody pays in week one. In week two you finally
 
 Rehearse pricing, customer interviews, hiring and walking away before risking real savings. Describe your own plan in chat, watch buyers and investors remember previous meetings, then replay the week with one decision changed. No separate client, account or subscription required by FounderSim.
 
+## New in v0.2 · Who renews in week five?
+
+Your first subscriber prepays 720. Only 180 is earned this week. In W5, do you spend 40 on support or keep your time free? [Replay both decisions](examples/RENEWAL.md).
+
+```sh
+python3 scripts/play.py play saves/saas.json --lang en --scenario saas --seed 14
+```
+
+Enter `talk;sell`, then `rest` for each of the next three weeks. Enter `fork retention` and try `support` on the new branch. A renewal is never guaranteed.
+
 ## Start in a minute
 
 | How you want to play | First step |
@@ -38,7 +48,10 @@ The fork switches to a separate save. Compare the files with `python3 scripts/pl
 | Scenario | Starting cash | Weekly overhead | First question |
 |---|---:|---:|---|
 | studio | 4,800 | 320 | Can you collect enough cash while building? |
-| kitchen | 6,200 | 480 | Will a price cut cover the 330 cost per batch? |
+| kitchen | 6,200 | 480 | Try `stock 3;talk;sell`. Unsold batches expire. |
+| saas | 5,500 | 360 | Can you retain subscribers every four weeks? |
+| ecommerce | 5,200 | 250 | Try `stock 3;talk`. Orders arrive next week. Can you finance stock? |
+| enterprise | 7,600 | 490 | Can you wait four or eight weeks to collect? |
 | applause | 1,600 | 300 | Can you leave a popular free product before the money runs out? |
 
 Choose real-life constraints, a fictional profile or a seeded random start. Try to survive 20 weeks, get your first paying order, reach three consecutive profitable weeks with nonnegative operating cash flow and orders, or judge a personal goal. Pivot, negotiate, exit or start again. No forced ending at week 20.
@@ -48,10 +61,14 @@ python3 scripts/play.py play saves/lunch.json --lang en --mode real --country CA
 python3 scripts/play.py play saves/luck.json --lang en --mode random --seed 73
 ```
 
+Opt into a 70/30 founding team with `--cofounder yes`. Your partner helps build until conflict blocks expansion. Try `align` to rebuild trust. Use `coach` to retain staff. Rivals reassess tactics every four weeks. An equity investor gets approval rights over hiring, borrowing and pivots. Call `board` before a reserved action.
+
+Read the [industry ledgers](references/sectors.md) and [governance rules](references/npcs.md). Existing v0.1 saves replay on their original rules. Start a new filename for v0.2.
+
 See [all actions and settings](references/decisions.md), [cash rules](references/economy.md), [NPC interests](references/npcs.md) and [market evidence](references/market.md). Natural language interpretation belongs to the chat host. In the terminal use `try HOURS COST TEXT` to test a new channel. Unsupported ideas can be explored as hypotheses, with no automatic payoff.
 
 ## Boundaries and privacy
 
 Synthetic educational scenarios, no prediction or professional advice. Geography, currency and custom industry labels do not reprice scenarios. The engine runs offline and performs no telemetry. Optional imported citations are context only. The chat provider may receive whatever you paste. Use approximate figures. Save files contain plans and source notes in plain text. Keep them private and use one writer per save.
 
-v0.1 is a local pre-release. Cross-model behavior and host compatibility remain unverified. [Test results](docs/QA.md) · [Release and proposed licensing](docs/RELEASE.md) · [Launch drafts](docs/LAUNCH.md). The proposed license requires owner approval before public release.
+v0.2 is a local pre-release. Cross-model behavior and host compatibility remain unverified. [Test results](docs/QA.md) · [Release and proposed licensing](docs/RELEASE.md) · [Launch drafts](docs/LAUNCH.md). The proposed license requires owner approval before public release.

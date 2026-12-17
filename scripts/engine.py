@@ -1,10 +1,16 @@
-"""FounderSim 0.1. One week per atomic plan. All money is in whole units."""
+"""FounderSim 0.2. One week per atomic plan. All money is in whole units."""
 from copy import deepcopy
 from datetime import date
-from hashlib import sha256
 from pathlib import Path
 from urllib.parse import urlsplit
 import json
+
+if __package__:
+    from .common import RuleError, bounded, remember, require, roll
+    from . import operations as ops
+else:
+    from common import RuleError, bounded, remember, require, roll
+    import operations as ops
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS = {p.stem: json.loads(p.read_text(encoding="utf8"))
@@ -14,7 +20,7 @@ LEVELS = {"easy": (80, 10, 8), "normal": (100, 0, 16), "hard": (125, -10, 26)}
 DEFAULTS = dict(lang="zh", mode="virtual", country="CN", region="Shanghai",
                 industry="", currency="CNY", cash=None, difficulty="normal",
                 goal="sustainable", seed=42, scenario="studio", hours=32,
-                sales=2, tech=2, network=3, evidence=[])
+                sales=2, tech=2, network=3, evidence=[], cofounder="no")
 # hours, cash, energy
 COSTS = dict(talk=(4, 20, 6), build=(12, 180, 18), sell=(8, 40, 12),
              negotiate=(4, 0, 6), pitch=(8, 50, 12), hire=(6, 250, 9),
@@ -22,25 +28,11 @@ COSTS = dict(talk=(4, 20, 6), build=(12, 180, 18), sell=(8, 40, 12),
              loan=(3, 0, 5), repay=(1, 0, 2), exit=(0, 0, 0))
 ALIASES = dict(zip("访谈 研发 销售 谈判 融资 招聘 转型 引荐 休息 借款 还款 退出 实验".split(),
                    [*COSTS, "try"]))
+COSTS.update(stock=(3, 0, 5), support=(5, 40, 7), collect=(3, 30, 4),
+             coach=(4, 40, 6), align=(4, 0, 6), board=(4, 0, 6))
+ALIASES.update(进货="stock", 备餐="stock", 维护="support", 催收="collect",
+               带教="coach", 沟通="align", 董事会="board")
 ROLES = ("buyer", "supplier", "investor")
-
-
-class RuleError(ValueError):
-    pass
-
-
-def require(ok, reason):
-    if not ok:
-        raise RuleError(reason)
-
-
-def roll(seed, week, channel, limit=100):
-    key = f"{seed}:{week}:{channel}".encode()
-    return int(sha256(key).hexdigest()[:16], 16) % limit
-
-
-def bounded(value, ceiling=100):
-    return min(ceiling, max(0, value))
 
 
 def validate_evidence(items):
@@ -60,8 +52,14 @@ def validate_evidence(items):
                 "查阅日期无效 / invalid access date")
 
 
-def new(**options):
+def new(*, version="0.2", **options):
+    require(version in ("0.1", "0.2"), "不支持的版本 / unsupported version")
     c = deepcopy({**DEFAULTS, **options})
+    if version == "0.2" and "scenario" not in options and isinstance(c["industry"], str):
+        presets = {"saas": "saas", "餐饮": "kitchen", "catering": "kitchen",
+                   "电商": "ecommerce", "ecommerce": "ecommerce", "e-commerce": "ecommerce",
+                   "企业服务": "enterprise", "enterprise": "enterprise", "企业客户": "enterprise"}
+        c["scenario"] = presets.get(c["industry"].strip().lower(), c["scenario"])
     require(c.keys() == DEFAULTS.keys(), "配置项未知 / unknown option")
     for key, choices in dict(lang=("en", "zh"), mode=("real", "virtual", "random"),
                              scenario=SCENARIOS, difficulty=LEVELS).items():
@@ -69,6 +67,10 @@ def new(**options):
     for key, low, high in (("seed", 0, 2**31-1), ("sales", 0, 5), ("tech", 0, 5),
                            ("network", 0, 10), ("hours", 12, 40)):
         require(type(c[key]) is int and low <= c[key] <= high, f"{key} ∈ [{low},{high}]")
+    require(c["cofounder"] in ("yes", "no"), "cofounder yes|no")
+    if version == "0.1":
+        require(c.pop("cofounder") == "no" and c["scenario"] in ("studio", "kitchen", "applause"),
+                "旧版不支持 / unavailable in v0.1")
     if c["mode"] == "random":
         for key, base, span in (("sales", 0, 5), ("tech", 0, 5), ("network", 1, 6),
                                 ("hours", 20, 21)):
@@ -85,12 +87,19 @@ def new(**options):
         require(type(c[key]) is str and c[key].isprintable() and 0 < len(c[key].strip()) <= len(c[key]) <= 100,
                 f"invalid {key}")
     validate_evidence(c["evidence"])
-    return dict(version="0.1", config=c, week=0, status="active", cash=c["cash"],
+    state = dict(version=version, config=c, week=0, status="active", cash=c["cash"],
                 ar=0, debt=0, due=0, founder_bp=10000, profit=0, revenue=0, raised=0,
                 paid=0, streak=0, best=0, team=0, quality=0, leads=1, insights=0,
                 segment=0, fit=scenario["fit"], price=scenario["price"], pressure=20,
                 energy=100, sales=c["sales"], tech=c["tech"], network=c["network"],
                 npcs={k: dict(trust=30, memory=[]) for k in ROLES}, history=[])
+    if version == "0.2":
+        ops.initialize(state)
+    return state
+
+
+def restart(state):
+    return new(version=state["version"], **state["config"])
 
 
 def overhead(s):
@@ -103,12 +112,6 @@ def quote(s, price, negotiated=False):
     return max(1, price * percent // 100)
 
 
-def remember(s, role, code, change):
-    npc = s["npcs"][role]
-    npc["trust"] = bounded(npc["trust"] + change)
-    npc["memory"].append([s["week"], code])
-
-
 def parse(plan):
     require(type(plan) is str and 0 < len(plan) <= 600 and plan.isprintable(),
             "行动不能为空或超长 / invalid plan")
@@ -118,7 +121,12 @@ def parse(plan):
         require(parts, "空行动 / empty action")
         key = ALIASES.get(parts[0], parts[0])
         price = None
-        if key == "sell" and len(parts) == 2:
+        if key == "stock":
+            require(len(parts) == 2 and parts[1].isascii() and parts[1].isdigit()
+                    and 1 <= int(parts[1]) <= 100, "进货 数量 / stock 1..100")
+            price = int(parts[1])
+            spec = COSTS[key]
+        elif key == "sell" and len(parts) == 2:
             require(parts[1].isascii() and parts[1].isdigit() and 1 <= int(parts[1]) <= 10**6,
                     "销售 正整数单价 / sell PRICE (1..1000000)")
             price = int(parts[1])
@@ -163,20 +171,37 @@ def step(state, plan):
     s["week"] += 1
     w = s["week"]
     keys = [a[0] for a in actions]
+    modern = s["version"] == "0.2"
+    scenario = SCENARIOS[c["scenario"]]
+    sector = c["scenario"] if modern else "legacy"
+    physical = sector in ("kitchen", "ecommerce")
+    if modern:
+        ops.check_plan(s, keys)
+    else:
+        require(not ops.EXTRA.intersection(keys), "旧存档不支持新行动 / legacy save")
     closing = "exit" in keys
     fixed = overhead(s)
     interest = (s["debt"] + 199) // 200
     principal = s["debt"] if closing or w >= s["due"] or "repay" in keys else 0
-    collected = s["ar"]
-    s["ar"] = 0
+    notes = []
+    if modern:
+        f = ops.open_week(s, closing, notes)
+        collected = f["collected"]
+    else:
+        collected, s["ar"] = s["ar"], 0
     available = s["cash"] + collected - fixed - interest - principal
+    purchase = sum(a[4] * scenario["unit"] for a in actions if a[0] == "stock")
+    if sector == "saas" and "pivot" in keys:
+        available -= s["deferred"]
+    if sector == "saas" and not closing and "pivot" not in keys:
+        available -= len(s["contracts"]) * scenario["unit"]
+    available -= purchase
     if "repay" in keys:
         require(s["debt"] > 0, "无待还贷款 / no outstanding loan")
         require(available >= 0, "还款资金不足 / insufficient funds for voluntary repayment")
-    require(spend == 0 or spend <= available, "先预留固定支出与到期债务 / cash budget exceeded")
-    unit = SCENARIOS[c["scenario"]]["unit"]
+    require((spend == 0 and purchase == 0) or spend <= available, "先预留固定支出与到期债务 / cash budget exceeded")
+    unit = scenario.get("shipping", 0) if physical else scenario["unit"]
     offered = trials = p = revenue = orders = funding = loan = variable = shock = 0
-    notes = []
     bonus = 0
     s["debt"] -= principal
     if not s["debt"]:
@@ -196,13 +221,25 @@ def step(state, plan):
         s["pressure"] = bounded(s["pressure"] + drift + (9 if event == "rival" else 0), 55)
     for key, h, cost, _, price in actions:
         buyer = s["npcs"]["buyer"]
-        if key == "talk":
+        if modern:
+            ops.authorize(s, key)
+        if key == "stock":
+            ops.buy(s, f, price, scenario["unit"])
+        elif key == "collect":
+            for invoice in s["invoices"]:
+                invoice["chased"] = True
+            notes.append("chased")
+            remember(s, "buyer", "chased", -2)
+        elif key in ("board", "align"):
+            ops.meeting(s, key, notes, state)
+        elif key == "talk":
             s["insights"] += 1
             s["leads"] = bounded(s["leads"] + 2, 15)
             remember(s, "buyer", "interview", 7)
             notes.append("no_budget" if not s["fit"] else "interest")
         elif key == "build":
-            s["quality"] = bounded(s["quality"] + 1 + s["tech"] // 3, 8)
+            help_build = "partner" in s["npcs"] and s["npcs"]["partner"]["trust"] >= 35
+            s["quality"] = bounded(s["quality"] + 1 + s["tech"] // 3 + int(help_build), 8)
             s["tech"] = bounded(s["tech"] + 1, 5)
         elif key == "try":
             success = roll(seed, w, key) < min(80, h*3 + cost//20 + s["sales"]*4)
@@ -217,28 +254,40 @@ def step(state, plan):
         elif key == "negotiate":
             # A supplier insists on volume before offering a one-week discount.
             deal = s["paid"] >= 3 and s["npcs"]["supplier"]["trust"] >= 35
+            if sector in ("saas", "kitchen"):
+                deal = False
             if deal:
                 unit = unit * 85 // 100
             remember(s, "supplier", "discount" if deal else "refusal", 2 if deal else -2)
             notes.append("discount" if deal else "refusal")
-            if buyer["trust"] >= 40:
+            if sector in ("saas", "kitchen", "ecommerce"):
+                if buyer["trust"] >= 40:
+                    bonus = 8
+                notes.append("prepaid")
+            elif buyer["trust"] >= 40:
                 bonus = 12
                 notes.append("terms")
             else:
                 remember(s, "buyer", "pressure", -4)
         elif key == "sell":
-            capacity = max(0, available - spend) // unit
+            capacity = max(0, available - spend) // unit if unit else s["stock"]
+            if physical:
+                capacity = min(capacity, s["stock"])
             trials = min(s["leads"], 3 + state["team"]*2, capacity)
             offered = quote(s, price or s["price"], bonus > 0)
             adjustment = min(20, (s["price"] - offered) * 70 // s["price"])
+            if modern:
+                adjustment += ops.rival_effect(s, offered)
             p = chance(s, bonus + adjustment)
             orders = sum(roll(seed, w, f"buyer{i}") < p for i in range(trials))
             notes.append("sold" if orders else ("rejected" if trials else "blocked"))
             s["leads"] -= trials
-            variable = orders * unit
+            variable = orders * (unit + (scenario["unit"] if physical else 0))
             revenue = orders * offered
-            # At least half of an order batch settles now. Credit follows delivery.
-            s["ar"] = revenue // 2 if bonus or orders >= 2 else 0
+            if modern:
+                ops.invoice_sale(s, revenue, bonus, orders, scenario["unit"], f)
+            else:
+                s["ar"] = revenue // 2 if bonus or orders >= 2 else 0
             if trials:
                 remember(s, "buyer", "delivery" if orders else "pass", 5 if orders else -3)
                 s["sales"] = bounded(s["sales"] + 1, 5)
@@ -251,12 +300,20 @@ def step(state, plan):
                         and s["debt"] == 0)
             if accepted:
                 funding = 3000
-                s["founder_bp"] -= 2000
+                if modern:
+                    s["investor_bp"] = 2000
+                    s["founder_bp"] = s["founder_bp"] * 80 // 100
+                    s["partner_bp"] = s["partner_bp"] * 80 // 100
+                else:
+                    s["founder_bp"] -= 2000
             remember(s, "investor", "funded" if accepted else "declined", 10 if accepted else -5)
             notes.append("funded" if accepted else "declined")
         elif key == "hire":
             require(s["team"] < 3, "团队已满 / team limit")
             s["team"] += 1
+            if modern:
+                s["staff"].append(dict(hired=w, morale=75))
+                remember(s, "staff", "hired", 0)
         elif key == "pivot":
             s["segment"] += 1
             s["fit"] = 18 + roll(seed, w, "pivot", 29)
@@ -273,16 +330,22 @@ def step(state, plan):
     s["energy"] = bounded(s["energy"] - energy + (45 if "rest" in keys else 22))
     if not orders and s["leads"] and w % 3 == 0:
         s["leads"] -= 1
-    expenses = fixed + interest + spend + variable + shock
+    if modern:
+        revenue, variable = ops.close_trade(s, state, f, keys, orders, revenue, variable,
+                                            scenario["unit"], notes)
+    expenses = fixed + interest + spend + variable + shock + (f["loss"] + f["waste"] if modern else 0)
     profit = revenue - expenses
-    operating = profit + collected - s["ar"]
+    operating = profit + (f["adjustment"] if modern else collected - s["ar"])
+    if modern:
+        ops.people(s, keys, f, profit, notes)
     financing = loan + funding - principal
     s["cash"] += operating + financing
     s["profit"] += profit
     s["raised"] += funding
     s["revenue"] += revenue
     s["paid"] += orders
-    s["streak"] = s["streak"] + 1 if profit > 0 and operating >= 0 and orders else 0
+    paid_service = orders or (modern and sector == "saas" and revenue > 0)
+    s["streak"] = s["streak"] + 1 if profit > 0 and operating >= 0 and paid_service else 0
     s["best"] = max(s["best"], s["streak"])
     if s["cash"] < 0:
         s["status"] = "bankrupt"
@@ -294,6 +357,15 @@ def step(state, plan):
                              trials=trials, chance=p, offered=offered,
                              collected=collected, ar=s["ar"], profit=profit, operating=operating,
                              loan=loan, funding=funding, financing=financing, cash=s["cash"]))
+    if modern:
+        s["history"][-1]["ops"] = f
+        require(s["cash"] + s["ar"] + s["inventory"] ==
+                c["cash"] + s["profit"] + s["raised"] + s["debt"] + s["deferred"],
+                "资产核对失败 / balance mismatch")
+        require(s["clients"] + s["lost"] + s["retired"] == s["paid"],
+                "客户数核对失败 / customer count mismatch")
+        require(s["founder_bp"] + s["partner_bp"] + s["investor_bp"] == 10000,
+                "股权核对失败 / ownership mismatch")
     return s
 
 
@@ -304,7 +376,7 @@ def canonical(obj):
 def validate(state):
     """Rebuild even derived fields and NPC memories. Saves are untrusted input."""
     try:
-        rebuilt = new(**state["config"])
+        rebuilt = restart(state)
         for row in state["history"]:
             rebuilt = step(rebuilt, row["plan"])
         require(canonical(rebuilt) == canonical(state), "存档复算不一致 / save replay mismatch")

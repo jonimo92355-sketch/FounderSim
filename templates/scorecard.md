@@ -8,6 +8,8 @@
 
 {best} 周连续健康盈利 / healthy weeks in a row · {energy}/100 · {stake}% 持股 / ownership
 
+{续费 / renewals} · {自然流失 / churn} · {主动终止 / voluntary closures} · {离职 / departures} · {待履约 / deferred revenue}
+
 {one anonymous lesson} · {one same-seed alternative, if actually tested}
 
 **Fail here before you fail out there.**

@@ -1,6 +1,20 @@
-# v0.1 verification · 本地验收
+# v0.2 verification · 本地验收
 
-2026-12-17 UTC · Linux · CPython 3.12.14 · local execution. Reproduce with `python3 -m unittest discover -s tests -v`. Optional jsonschema installed during verification. **27 tests passed, zero skipped**. See [test source](../tests/test_engine.py) and [CLI suite](../tests/test_cli.py).
+2026-12-17 UTC · Linux · CPython 3.12.14 · local execution. Reproduce with `python3 -m unittest discover -s tests -v`. Optional jsonschema installed during verification. **47 tests passed, zero skipped**. See [test source](../tests/test_engine.py) and [CLI suite](../tests/test_cli.py).
+
+## New v0.2 tests · 新版验证
+
+[Sector and people tests](../tests/test_operations.py) use real plans and seeded states. New 40-week suite covers 6 scenarios × 3 difficulties × 5 seeds = 3,600 turns. Together with the original v0.1 stress suite this exercises 7,200 simulated weeks. Starting capital is deliberately high in these accounting tests.
+
+- SaaS seed 14. W5 retained vs lost subscriber produces cash 4,705 vs 4,060. Verified rounding, refunds, forks, renewal count, unearned balances and active accounts.
+- Kitchen seed 42. Three batches, two sold, 330 waste and −490 profit. E-commerce seed 0. Five units ordered for 1,050, one shipped after delivery, inventory 840 and exit proceeds 420.
+- Enterprise seed 0. A 1,800 invoice due W5 slips to W7 without follow-up. Checked W+8 terms, payment exactly once, discount on liquidation and actual-customer-payment goal.
+- Staff. In the loss-making test a W1 hire quits after W7 payroll. Coaching prevents the departure on the matched branch.
+- Co-founder and investor. Conflict blocks reserved actions. After dilution, equity reconciles at 56/24/20. Tested approval, veto, single use, expiry and voluntary exit.
+- Four rival tactics from a common seed. Checked the price response and maintenance of retained relationships. Schema and deterministic replay cover both save versions.
+- 新版按周核对资产、客户数与持股。主动结束合同与客户自然流失分开记录。以上结果只描述模拟器行为，不代表实际行业概率。
+
+## Baseline and compatibility
 
 | Check | Observed |
 |---|---|
@@ -19,7 +33,7 @@
 ## Known gaps · 已知局限
 
 - **跨模型迎合倾向、Agent Skills 实际宿主加载、纯 Prompt 长局一致性均未验证。** See the [manual probes](../tests/MODEL_EVAL.md). No hosted model benchmark has been run. No remote CI or other Python/platform matrix results yet.
-- Geographic labels and imported sources are context. No real market feed, external claim verification, taxes, defaults on customer credit, inventory, staff attrition or sale valuation. Three simplified counterparties. A payment shortfall is modeled as immediate insolvency. Random events are deliberately sparse.
+- Geographic labels and imported sources are context. No real market feed, external claim verification, taxes, permanent customer defaults or sale valuation. Fixed unit costs, a single product, one delay per invoice, cohort-free non-SaaS attrition and simplified employment and voting rules. A payment shortfall is modeled as immediate insolvency. Random events are deliberately sparse.
 - Free-form terminal experiments affect discovery and leads only. Text mode uses a smaller arithmetic generator, no Python-save compatibility. Custom goals need human assessment.
-- Saves are local plaintext, not authenticated. Replay detects internal inconsistency, not deliberate rewriting of a consistent history. Use one writer. Full replay copies accumulated history and can slow down in very long games. No migration between rulesets yet.
+- Saves are local plaintext, not authenticated. Replay detects internal inconsistency, not deliberate rewriting of a consistent history. Use one writer. Full replay copies accumulated history and can slow down in very long games. v0.1 saves stay on their original rules, with no in-place upgrade.
 - 分享卡会展示财务金额。默认不含个人标签、地区、实验文本或来源，请自行复核后再分享。真实人生模式不会自动读取任何个人资料。

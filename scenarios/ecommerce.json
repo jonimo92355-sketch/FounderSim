@@ -1,0 +1,5 @@
+{
+  "title": ["Stock on the water", "在途的货"],
+  "brief": ["Order stock now for next week. Fulfillment costs another 25 per shipment.", "本周进货，下周才能卖。每单另付 25 配送费。"],
+  "industry": "E-commerce", "cash": 5200, "rent": 250, "price": 420, "unit": 210, "shipping": 25, "fit": 51
+}

@@ -1,5 +1,7 @@
 # Debrief · 复盘
 
+For v0.2, SaaS service weeks with recognized subscription revenue can also qualify for sustainable. Enterprise validate requires a customer payment. Compare inventory, unearned revenue, active customers, attrition and departures at equal horizons.
+
 Pick one decision, identify what was known then and separate evidence from luck. Ask for a falsifiable next test, a maximum loss and a stopping point. If credit caused strain, quantify receivables. If there were zero sales, distinguish zero attempts, failed offers and missing willingness to pay. A bad outcome alone does not prove a bad decision.
 
 - sustainable = at least three consecutive weeks with orders, positive profit and nonnegative operating cash flow. validate = a paying order. survive = 20 solvent weeks. The engine marks bankrupt runs unmet. Custom goals require manual review. Always show the underlying outcomes, including health and opportunity cost. Never use fundraising or staff size as a win condition.

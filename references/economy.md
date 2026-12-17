@@ -1,5 +1,7 @@
 # Settlement · 财务
 
+For studio, applause and legacy games apply the baseline below. For new industry games replace payment timing, service obligations, inventory and the balance check with [sector rules](sectors.md). 新行业先看行业分账规则。
+
 All amounts are whole units of one chosen currency. No FX conversion or tax model. Money uses integers. An order is delivered in the sale week. Cash received at delivery is revenue less new receivables. All prior receivables collect once at the next opening. For two or more orders or accepted buyer terms, floor(50% of batch revenue) rolls forward. A single ordinary order settles immediately.
 
 1. Reserve weekly overhead, opening loan interest rounded up and principal due, including voluntary repayment or closure. Collect last week's receivables. A positive planned spend must fit the remaining cash. A zero-spend week may still face insolvency.

@@ -18,7 +18,7 @@ I wanted to practice a question most startup stories skip. Can the company pay i
 
 I built a small bilingual simulator where an agent handles the conversation and a local Python script settles the books. In one run, a 650 sale produced 10 in profit and −315 in operating cash. Changing the credit decision put 325 back in the bank for a week.
 
-The three scenarios use synthetic assumptions. The standalone chat prompt is approximate. I'd welcome examples where the model rewards the wrong behavior, especially around payment terms. [repo] · [case]
+The six scenarios use synthetic assumptions. The standalone chat prompt is approximate. I'd welcome examples where the model rewards the wrong behavior, especially around payment terms. [repo] · [case]
 
 ## Reddit
 

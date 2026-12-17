@@ -51,6 +51,16 @@ class Console(unittest.TestCase):
         self.cli("restart","a.json","new.json")
         self.assertIn("OK W0", self.cli("check","new.json"))
 
+    def test_sector_view_and_save(self):
+        self.cli("new","a.json","--industry","SaaS","--seed","14","--cofounder","yes")
+        view = json.loads(self.cli("step","a.json","访谈；销售","--json"))
+        self.assertEqual(view["renewal_schedule"]["5"], {"accounts":1, "potential":720})
+        self.assertEqual(view["partner_bp"],3000)
+        self.assertNotIn("contracts",view)
+        self.assertEqual(len(json.loads((self.root/"a.json").read_text())["contracts"]),1)
+        self.assertIn("W5",self.cli("show","a.json"))
+        self.assertIn("OK W1",self.cli("check","a.json"))
+
     def test_file_preserved(self):
         self.cli("new","a.json","--cash","405")
         path = self.root/"a.json"
