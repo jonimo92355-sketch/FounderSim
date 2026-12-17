@@ -83,6 +83,14 @@ class Distribution(unittest.TestCase):
         self.assertIn("description:", head)
         self.assertLess(len(skill.splitlines()), 500)
 
+    def test_distribution_license(self):
+        license_text = (ROOT/"LICENSE").read_text(encoding="utf8")
+        self.assertTrue(license_text.startswith("MIT License"))
+        self.assertIn("Copyright (c) 2026 FounderSim contributors", license_text)
+        self.assertIn("license: MIT", (ROOT/"SKILL.md").read_text(encoding="utf8").split("---")[1])
+        for name in ("README.md","README.zh-CN.md"):
+            self.assertIn("](LICENSE)", (ROOT/name).read_text(encoding="utf8"))
+
     def test_links(self):
         import re
         for path in ROOT.rglob("*.md"):

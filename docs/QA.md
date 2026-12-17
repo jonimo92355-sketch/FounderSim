@@ -1,6 +1,6 @@
 # FounderSim verification · 本地验收
 
-2026-12-17 UTC · Linux · CPython 3.12.14 · local execution. Reproduce with `python3 -m unittest discover -s tests -v`. Optional jsonschema installed during verification. **63 tests passed, zero skipped**. See [test source](../tests/test_engine.py) and [CLI suite](../tests/test_cli.py).
+2026-12-17 UTC · Linux · CPython 3.12.14 · local execution. Reproduce with `python3 -m unittest discover -s tests -v`. Optional jsonschema installed during verification. **64 tests passed, zero skipped**. See [test source](../tests/test_engine.py) and [CLI suite](../tests/test_cli.py).
 
 ## Integrity checks · 状态交接
 

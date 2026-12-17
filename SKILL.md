@@ -1,5 +1,6 @@
 ---
 name: foundersim
+license: MIT
 description: Run a bilingual, turn-based startup simulation with replayable finances, rival pressure, buyer interviews, funding, hiring, branching saves and a founder debrief. Use when someone asks to play FounderSim, rehearse a business decision, simulate founding a company, or 创业模拟、模拟经营、创业复盘.
 compatibility: Python 3.10+ with local file access for deterministic settlement. PROMPT.md works in text-only hosts.
 ---

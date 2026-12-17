@@ -18,13 +18,13 @@ python3 examples/replay.py
 python3 scripts/play.py check examples/exit.json
 ```
 
-For full Draft 2020-12 checks install `jsonschema>=4.18,<5` in a development environment. Only that test skips if unavailable. The game itself uses the standard library.
+For full Draft 2020-12 checks install `jsonschema>=4.18,<5` in a development environment. The schema checks skip if this optional package is unavailable. The game itself uses the standard library.
 
 - Start a small branch. Include a failing example, the fix, both interface languages and updated tests. Use a single writer per save.
 - For scenarios use the six current JSON files as field conventions. Provide bilingual title and brief, fictional cash, weekly overhead, price, unit cost and willingness. Extend the schema enum, guides and test matrix. Do not imply empirical calibration.
 - When rules change, preserve old replay behavior or version the save format with migration notes. Never edit a fixture just to get a passing test. Reconcile every affected cash bridge.
 - Keep Skill context small. Put details in one reference. Test whether a player can propose a non-menu action and receive a fair refusal.
 - Research claims need publisher, date, URL and scope. Prompt and model evaluations need host, model version, run date and redacted evidence. Label missing coverage.
-- Before publication the project owner must approve terms and distribution. Do not submit external contributions under assumed licensing.
+- Submit only work you have the right to contribute under the [MIT License](LICENSE). 请确保你有权按 MIT 许可证提交相关内容。
 
 改结算逻辑要同步存档版本、复算测试和教学示例。提交前请说明有无联网、模型实测范围和已知局限。发现隐私或安全问题时，先私下告知项目维护者，公开材料只用脱敏复现。

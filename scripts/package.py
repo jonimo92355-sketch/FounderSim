@@ -17,6 +17,11 @@ def package(dest):
     commit = git("rev-parse", "HEAD").decode().strip()
     paths = git("ls-tree", "-r", "--name-only", "-z", commit).decode().strip("\0").split("\0")
     files = {p: git("show", f"{commit}:{p}") for p in paths}
+    required = {"LICENSE", "SKILL.md", "PROMPT.md", "README.md", "README.zh-CN.md",
+                ".gitignore", ".github/workflows/test.yml", "scripts/play.py"}
+    missing = required.difference(files)
+    if missing:
+        raise ValueError(f"Missing release files: {sorted(missing)}")
     if any(p.startswith(("saves/",".env","work/")) or p.endswith((".save.json",".gguf",".lock"))
            for p in files):
         raise ValueError("Private or generated file in release tree")

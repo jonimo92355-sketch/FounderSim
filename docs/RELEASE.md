@@ -1,31 +1,62 @@
-# FounderSim release review · 发布前检查
+# Publish FounderSim on GitHub · 发布指南
 
-Local candidate only. No GitHub repository, release, package or social post has been created for this project. 发布必须经创始人确认。
+**FounderSim** · [MIT License](../LICENSE) · **Fail here before you fail out there.**
 
-## Name search · 2026-12-17 UTC
+The single archive, FounderSim.zip, expands into `foundersim/` for compatibility with Agent Skills. Open that folder in a terminal. The GitHub repository name is **FounderSim**. Keep the original ZIP outside the folder. It contains the tracked source, examples, tests, model evidence, documentation, workflows and license. It excludes Git history, model weights, dependencies and private game saves.
 
-GitHub repository-name search [foundersim in:name](https://github.com/search?q=foundersim+in%3Aname&type=repositories) returned existing public repositories including [amuralit/FounderSim](https://github.com/amuralit/FounderSim), [XSNATTACK/FounderSim](https://github.com/XSNATTACK/FounderSim), [sidhantpande/FounderSim](https://github.com/sidhantpande/FounderSim) and [Shivam-Aggrahari/FounderSim-AI](https://github.com/Shivam-Aggrahari/FounderSim-AI). Observed via the GitHub connector on that date. This establishes a discoverability conflict only. No claim of affiliation, infringement or trademark availability.
+解压后，在含有 `README.md`、`LICENSE`、`SKILL.md` 和 `.github/` 的 `foundersim` 目录执行命令。GitHub 仓库名使用 **FounderSim**。请保留隐藏的 `.github/` 和 `.gitignore`。发布时上传目录中的源码，原 ZIP 可另附到 GitHub Release。
 
-保留 FounderSim 作为本地暂名。建议公开前选择有区分度的品牌，或至少使用带组织前缀和用途的仓库名，例如 `<owner>/foundersim-skill`。该候选未核名。域名、包名、商标和不同法域均未核验。改名时同步 Skill 小写目录、入口、文案、示例与测试。
+## 1. Check the package · 本地验证
 
-## License recommendation · 许可建议
+Use Python 3.10 or later. Install jsonschema for the optional full schema checks in a development environment. On Windows, substitute `py -3` for `python3` if needed.
 
-Recommend [MIT](https://spdx.org/licenses/MIT.html) for code, original rules, examples and prompts. A single permissive notice makes classroom adaptation, translation and commercial integrations straightforward. For an explicit patent grant and termination terms, consider [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html). Third-party data and brands require their own rights review.
+```sh
+python3 -m pip install "jsonschema>=4.18,<5"
+python3 -m unittest discover -s tests -v
+python3 scripts/play.py check examples/exit.json
+python3 examples/review.py
+python3 evaluations/score.py
+```
 
-建议统一采用 MIT，便于教学、翻译、再分发和集成。若更重视明确的专利授权，可考虑 Apache-2.0。当前仅是建议，尚未放入生效的 LICENSE。创始人确认权利主体、年份和范围后，放入完整条款并更新两份首页和 Skill 元数据。未授权前不要声称已按 MIT 开源。
+The scorer checks recorded answers offline. No model download or account is needed. Review [test coverage](QA.md) and [model limitations](MODELS.md) before describing compatibility.
 
-## Release checklist
+## 2. Create the repository · 首次上传
 
-- [x] Local Git project, two homepages, contribution guide, standalone prompt, lowercase skill packaging, anonymized examples and release copy.
-- [x] Local engine, CLI, schema, branch and distribution checks. See [QA](QA.md).
-- [x] CI definition for Python 3.10, 3.12 and 3.13. Remote execution pending.
-- [ ] Owner confirms public name, license, copyright holder and public release.
-- [x] Test two local models and record raw short answers, longitudinal trials and [remaining gaps](MODELS.md).
-- [ ] Verify each target host before claiming its support. A direct model test cannot certify tool routing or filesystem permissions.
-- [x] Check tracked paths and common credential patterns. Use only fictional, local evaluation data.
-- [ ] Replace draft links with the final public URLs after repository creation and choose a release tag.
-- [ ] Only with explicit approval, create the remote, run CI, publish approved artifacts and decide where to post.
+Install [Git](https://git-scm.com/downloads) and [GitHub CLI](https://cli.github.com/). For a newly extracted folder, initialize Git and review the staged file list. Confirm that no credentials or personal saves are present. If Git asks for author details, use your GitHub commit identity.
 
-The local source directory is FounderSim. A strict Agent Skills host needs the package root named foundersim. One archive, FounderSim.zip, serves both uses. Its lowercase root contains the complete project. Tests and model evidence are for maintainers and are never required context for play. Model weights, evaluation runtime, chat logs from real players and local saves are excluded. The 0.1 and 0.2 identifiers describe the replay rules stored inside saves.
+```sh
+git init -b main
+git add .
+git status --short
+git commit -m "Initial release of FounderSim"
+gh auth login
+gh repo create FounderSim --public --source=. --remote=origin --push
+```
 
-Maintainers can package a reviewed Git commit using `python3 scripts/package.py ../output/release`. Only files in HEAD are bundled. Verify with `sha256sum -c SHA256SUMS` inside the output directory.
+The final command makes the project public and pushes the main branch. To review privately first, replace `--public` with `--private`. If the account already owns a repository named FounderSim, check its contents before attempting any push. Never force-push over an existing project.
+
+最后一条命令将创建公开仓库并推送源码。如需先私下检查，将 `--public` 换成 `--private`。如果尚未安装 GitHub CLI，也可以在 [GitHub 新建仓库](https://github.com/new)，填写 FounderSim，保留仓库为空，不要让 GitHub 额外生成 README、.gitignore 或许可证。完成上面的本地 Git 提交后，按仓库页面提示添加远端并推送已有仓库。两种建库方式选一种即可。
+
+## 3. Check CI and release · 检查并发布
+
+1. Open **Actions → Local engine**. Check that Python 3.10, 3.12 and 3.13 complete successfully. Verify the homepage renders and GitHub recognizes the MIT License.
+2. In **Releases → Draft a new release**, choose a new tag on the verified commit. A suggested first tag is `v0.2.0`, matching the current save rules. Use **FounderSim** as the release title. Attach the verified FounderSim.zip if the commit still matches the archive.
+3. Publish when ready. Update [launch copy](LAUNCH.md) with the repository and case links. Keep model limitations visible.
+
+在 Actions 中确认三项检查通过，并核实仓库显示 MIT 许可证。可在 Releases 中创建标签，附上完整 ZIP 和下方说明。GitHub 自动生成的源码归档根目录会带上标签，作为 Skill 安装时应将目录改名为 `foundersim`。
+
+### Suggested release notes · 可复制的发布说明
+
+> **FounderSim — Fail here before you fail out there.**
+>
+> Rehearse pricing, hiring, cash collection and fundraising in six startup scenarios. Play in English or Chinese. Use the Agent Skill with the local Python ledger for reproducible outcomes, or try the standalone prompt for an approximate chat experience. Fork a week, try a different decision and compare the results.
+>
+> 支持六种创业情境、自由行动、按周结算、分支复盘和匿名成绩单。推荐使用本地 Python 引擎核对账目。纯聊天模式可能出现计算与记忆错误。所有情境均为教学模拟。
+>
+> MIT License · Python 3.10+ · No third-party runtime packages required.
+
+## Maintenance · 后续维护
+
+From a clean Git checkout, run `python3 scripts/package.py ../output/release`. Only tracked files from HEAD are included. Check `sha256sum -c SHA256SUMS` in that output directory. Keep the notice in LICENSE with redistributed copies. The 0.1 and 0.2 identifiers in saves refer to replay rules.
+
+Other owners can use the same GitHub repository name. A [GitHub name search](https://github.com/search?q=foundersim+in%3Aname&type=repositories) on 2026-12-17 UTC found existing repositories such as [amuralit/FounderSim](https://github.com/amuralit/FounderSim) and [XSNATTACK/FounderSim](https://github.com/XSNATTACK/FounderSim). Use the full owner/repository URL when sharing. This search did not establish trademark rights.

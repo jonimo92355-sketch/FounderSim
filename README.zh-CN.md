@@ -2,7 +2,7 @@
 
 **Fail here before you fail out there.**
 
-[English](README.md) · [复制 Prompt 开局](PROMPT.md) · [完整九周案例](examples/CASE.md) · [参与贡献](CONTRIBUTING.md)
+[English](README.md) · [复制 Prompt 开局](PROMPT.md) · [完整九周案例](examples/CASE.md) · [参与贡献](CONTRIBUTING.md) · [MIT 许可证](LICENSE)
 
 第一周，三位店主都拒绝了你的报价。第二周，终于有人愿意付 650 元。账面赚了 10 元，手头现金却少了 **315 元**。如果能重来，你还会答应给客户账期吗？
 
@@ -86,4 +86,8 @@ python3 scripts/play.py brief saves/main.json
 
 宿主应隔离存档写权限，直接展示工具返回的核实结果。[接入与交接说明](references/reliability.md)介绍如何防止重复结算、查回旧记录及处理上下文丢失。
 
-[测试报告](docs/QA.md) · [发布检查与许可证建议](docs/RELEASE.md) · [推广文案](docs/LAUNCH.md)。正式开源前仍需创始人确认许可证和名称。
+[测试报告](docs/QA.md) · [GitHub 发布指南](docs/RELEASE.md) · [推广文案](docs/LAUNCH.md)
+
+## 许可证
+
+FounderSim 采用 [MIT 许可证](LICENSE)，允许使用、修改、分发和商用。复制或分发软件及其重要部分时，请保留版权声明和许可声明。项目未附带第三方模型权重，这些权重各自遵循其许可条款。

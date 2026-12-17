@@ -74,6 +74,6 @@ python3 evaluations/dialogue.py "$MODEL"
 python3 evaluations/retention.py "$MODEL"
 ```
 
-The earlier baseline is pinned to local Git commit c852783. It used that SKILL.md and the output of its `show --json` for the fixture in run.py. With that history available, pass the old instruction file and old JSON to the runner using `--system`, `--snapshot` and `--threads 4`. The archive labels those trials before. No second installation is needed to play.
+The release adds the MIT license field to the Skill header after testing. The original evaluation hashes and raw responses are preserved. The earlier baseline is pinned to local Git commit c852783. It used that SKILL.md and the output of its `show --json` for the fixture in run.py. With that history available, pass the old instruction file and old JSON to the runner using `--system`, `--snapshot` and `--threads 4`. The archive labels those trials before. No second installation is needed to play.
 
 **Unverified / 未验证** — GPT, Claude, Gemini, DeepSeek, other checkpoints or quantizations, native Agent Skills discovery, tool selection, privileged host behavior, long unscripted campaigns, performance under every wording or language, and remote CI. No real player data was processed in the tests. Never infer provider-wide reliability from these two small local models.

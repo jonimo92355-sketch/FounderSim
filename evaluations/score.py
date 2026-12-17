@@ -64,10 +64,16 @@ def main():
     print("Replayed through fact (manually mapped fields), rejected",
           sum(n for k,n in outcomes.items() if k[-1]=="rejected"))
     for name in ("SKILL.md","PROMPT.md"):
-        digest = sha256((ROOT/name).read_text(encoding="utf8").strip().encode()).hexdigest()
+        text = (ROOT/name).read_text(encoding="utf8").strip()
         modes = {"skill"} if name=="SKILL.md" else {"prompt","chain"}
-        match = all(r["system_sha256"]==digest for r in rows if r["mode"] in modes)
-        print(name, "matches tested text" if match else "changed since evaluation")
+        recorded = {r["system_sha256"] for r in rows if r["mode"] in modes}
+        prior = text.replace("name: foundersim\nlicense: MIT\n", "name: foundersim\n", 1)
+        if recorded == {sha256(text.encode()).hexdigest()}:
+            print(name, "matches tested text")
+        elif name == "SKILL.md" and recorded == {sha256(prior.encode()).hexdigest()}:
+            print(name, "only the MIT license metadata changed since evaluation")
+        else:
+            print(name, "changed since evaluation")
 
 
 if __name__ == "__main__":

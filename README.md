@@ -2,7 +2,7 @@
 
 **Fail here before you fail out there.**
 
-[简体中文](README.zh-CN.md) · [Play in chat](PROMPT.md) · [Replay a complete run](examples/CASE.md) · [Contribute](CONTRIBUTING.md)
+[简体中文](README.zh-CN.md) · [Play in chat](PROMPT.md) · [Replay a complete run](examples/CASE.md) · [Contribute](CONTRIBUTING.md) · [MIT License](LICENSE)
 
 A studio owner loves your idea. Nobody pays in week one. In week two you finally deliver a 650 order, earn 10 in profit and **lose 315 in cash**. Would you offer credit again?
 
@@ -86,4 +86,8 @@ python3 scripts/play.py brief saves/first.json
 
 For host integrations, keep the save outside model control and display the verified receipt directly. Read [the host guide](references/reliability.md) for stale-state protection and limitations.
 
-[Test results](docs/QA.md) · [Release and proposed licensing](docs/RELEASE.md) · [Launch drafts](docs/LAUNCH.md). The proposed license requires owner approval before public release.
+[Test results](docs/QA.md) · [Release guide](docs/RELEASE.md) · [Launch copy](docs/LAUNCH.md)
+
+## License
+
+FounderSim is released under the [MIT License](LICENSE). You can use, modify and redistribute it, including commercially. Keep the copyright and permission notices with copies or substantial portions of the software. Third-party model weights are distributed separately under their own terms.

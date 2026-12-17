@@ -1,6 +1,6 @@
 # Launch drafts · 待审文案
 
-For use only after name, license and publication approval. Replace [repo] and [case] with public links, check community posting rules and verify the numbers against the tagged version. No posts have been sent.
+After publication, use the GitHub repository URL for [repo] and its examples/CASE.md page for [case]. Check community posting rules and verify the numbers against the release tag before sharing. FounderSim uses the MIT License.
 
 ## GitHub
 
